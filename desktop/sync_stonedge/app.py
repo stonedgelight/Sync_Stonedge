@@ -215,9 +215,19 @@ def run_gui(cfg: Config) -> None:
 
     def toggle_autostart() -> None:
         try:
-            autostart.set_enabled(not autostart.is_enabled())
-        except Exception:
+            new = not autostart.is_enabled()
+            autostart.set_enabled(new)
+            log.info("Arranque automático %s", "ativado" if new else "desativado")
+            core.submit(lambda: asyncio.ensure_future(core.notifier.show(
+                APP_NAME, "Arranca sozinho ao entrar no Windows." if new else "Já não arranca sozinho com o Windows.")))
+        except Exception as e:
             log.exception("autostart")
+            ui.info(APP_NAME, f"Não foi possível mudar o arranque automático: {e}")
+
+    try:
+        autostart.migrate_legacy()
+    except Exception:
+        log.exception("migração do arranque automático")
 
     def quit_app() -> None:
         core.stop()

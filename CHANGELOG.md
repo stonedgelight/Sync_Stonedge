@@ -4,6 +4,15 @@ Formato: data, versão, o que mudou, ficheiros e impacto noutros projetos.
 As entradas marcadas **[integração]** afetam o Motor comercial e estão também em
 `CHANGELOG-integracao.md` desse projeto.
 
+## 0.2.1 · 2026-12-04 · Arranque automático no Windows
+
+- A opção «Arrancar com o sistema» passa a criar um atalho na pasta Arranque do Windows
+  (`shell:startup`), visível em Definições > Apps > Arranque. A entrada antiga na chave Run do
+  registo é migrada automaticamente.
+- Mostra um alerta de confirmação ao ativar ou desativar, e uma mensagem se falhar.
+- Ficheiros: `desktop/sync_stonedge/autostart.py`, `desktop/sync_stonedge/app.py`.
+- Sem impacto no Motor comercial nem na app Android.
+
 ## 0.2.0 · 2026-11-24 · Chamadas pedidas pelo PC **[integração]**
 
 **Novo**
