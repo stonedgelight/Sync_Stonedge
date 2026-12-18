@@ -48,6 +48,8 @@ jobs:
           python-version: "3.12"
       - name: Dependências
         run: pip install websockets cryptography pillow zeroconf
+      - name: Testes unitários
+        run: pip install pytest && cd desktop && python -m pytest -q tests
       - name: Emparelhar e receber notificações do simulador
         run: |
           export XDG_CONFIG_HOME=$RUNNER_TEMP/cfg

@@ -4,6 +4,15 @@ Formato: data, versão, o que mudou, ficheiros e impacto noutros projetos.
 As entradas marcadas **[integração]** afetam o Motor comercial e estão também em
 `CHANGELOG-integracao.md` desse projeto.
 
+## 0.3.0 · 2026-12-18 · Telemóvel atrás de um repetidor
+
+- Descoberta pelo segundo salto: quando o PC está ligado a um repetidor em modo router (NAT), como o
+  `Stonedge` lá de casa, o gateway deixa de ser o telemóvel. O PC envia pela placa Wi-Fi um ping com
+  TTL 2 para um endereço privado inexistente; quem responde é o telemóvel, e a app liga-se a esse IP.
+  Testado no PC real: 2.º salto 10.49.251.7 = telemóvel. Funciona com a VPN e o kill switch (é rede local).
+- Ficheiros: `desktop/sync_stonedge/discovery.py`, `desktop/sync_stonedge/client.py`,
+  `desktop/tests/test_discovery.py` (novo). Sem impacto no Motor comercial nem na app Android.
+
 ## 0.2.1 · 2026-12-04 · Arranque automático no Windows
 
 - A opção «Arrancar com o sistema» passa a criar um atalho na pasta Arranque do Windows

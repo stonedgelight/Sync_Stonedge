@@ -31,7 +31,7 @@ as áreas em que trabalho todos os dias: redes, protocolos, segurança, Android,
 desktop multiplataforma e entrega contínua. O código é meu, está aberto, e vai evoluir com novas
 funções à medida que fizerem falta.
 
-## O que faz (v0.2)
+## O que faz (v0.3)
 
 - Recebe no PC todas as notificações do telemóvel, com o nome e o ícone da app, o título, o texto
   e a fotografia do contacto quando existe (WhatsApp, Mensagens, Telegram, email...).
@@ -86,9 +86,11 @@ flowchart LR
 classifica essa rede como "Pública" e bloqueia ligações de entrada. Com o PC como cliente, só há
 ligações de saída e nada precisa de ser aberto na firewall do Windows nem no `ufw` do Ubuntu.
 
-**Como o PC encontra o telemóvel.** Tenta, por esta ordem: o último IP conhecido, o gateway por
-omissão (no hotspot, o gateway é o próprio telemóvel) e, por fim, mDNS/DNS-SD
-(`_syncstonedge._tcp`) para quando ambos estão ligados a um router.
+**Como o PC encontra o telemóvel.** Tenta, por esta ordem: o último IP conhecido; o gateway por
+omissão (no hotspot, o gateway é o próprio telemóvel); o segundo salto, para quando o PC está num
+repetidor em modo router (um ping com TTL 2 pela placa Wi-Fi é respondido pelo telemóvel, que é o
+gateway do repetidor); e, por fim, mDNS/DNS-SD (`_syncstonedge._tcp`) para quando ambos estão
+ligados a um router.
 
 ## Segurança
 

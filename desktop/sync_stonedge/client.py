@@ -22,7 +22,7 @@ import websockets
 from websockets.asyncio.client import connect
 
 from .config import Config
-from .discovery import default_gateways, mdns_browse
+from .discovery import default_gateways, mdns_browse, second_hop
 
 log = logging.getLogger(__name__)
 
@@ -103,6 +103,9 @@ class PhoneClient:
             self._status("searching", "À procura do telemóvel…")
             ok = await self._try_hosts(self._quick_candidates())
             if not ok and not self._stop.is_set():
+                hops = await asyncio.get_running_loop().run_in_executor(None, self._hop_candidates)
+                ok = await self._try_hosts(hops)
+            if not ok and not self._stop.is_set():
                 found = [h for h, _ in await mdns_browse()]
                 ok = await self._try_hosts(found)
 
@@ -127,9 +130,20 @@ class PhoneClient:
         hosts: list[str] = []
         if self.cfg.get("host"):
             hosts.append(self.cfg.get("host"))
-        hosts += default_gateways()
+        gateways = default_gateways()
+        hosts += gateways
         seen: set[str] = set()
         return [h for h in hosts if h and not (h in seen or seen.add(h))]
+
+    def _hop_candidates(self) -> list[str]:
+        """Telemóvel atrás de um repetidor/router: o segundo salto de cada gateway."""
+        known = set(self._quick_candidates())
+        out: list[str] = []
+        for gw in default_gateways():
+            hop = second_hop(gw)
+            if hop and hop not in known and hop not in out:
+                out.append(hop)
+        return out
 
     async def _try_hosts(self, hosts: list[str]) -> bool:
         """Devolve True se chegou a estabelecer sessão com algum host."""
