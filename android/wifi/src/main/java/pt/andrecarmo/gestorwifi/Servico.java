@@ -95,7 +95,9 @@ public final class Servico extends Service {
         long agora = wifi.agora();
         if (arm.importar()) { motor.setRedes(arm.redes()); ultimoGarantir = -1; }
         List<Rede> redes = arm.redes();
-        if (ultimoGarantir < 0 || agora - ultimoGarantir > 60_000) { wifi.garantir(redes); ultimoGarantir = agora; }
+        // A cada minuto; a cada 10 s enquanto houver redes bloqueadas (para apanhar logo uma cópia esquecida pelo PC)
+        long intervalo = wifi.configs.containsValue("bloqueada") || wifi.configs.containsValue("erro") ? 10_000 : 60_000;
+        if (ultimoGarantir < 0 || agora - ultimoGarantir > intervalo) { wifi.garantir(redes); ultimoGarantir = agora; }
 
         boolean perm = wifi.temPermissao(), loc = wifi.localizacaoLigada();
         if (!perm || !loc) {
