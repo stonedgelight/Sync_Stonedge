@@ -203,6 +203,12 @@ Escuta só em `127.0.0.1`; a porta e o token ficam em `%APPDATA%\Sync_Stonedge\a
 integração em [docs/INTEGRACAO_MOTOR_COMERCIAL.md](docs/INTEGRACAO_MOTOR_COMERCIAL.md).
 Histórico de versões em [CHANGELOG.md](CHANGELOG.md).
 
+## Gestor Wi-Fi (Android)
+
+Segunda app do repositório: mantém tablets, TV e projetores Android ligados à rede Wi-Fi de maior
+prioridade que tenha internet (repetidor → hotspot → rede de recurso), com troca automática.
+Ver `docs/GESTOR_WIFI_ANDROID.md`.
+
 ## Próximos passos
 
 - Versão Ubuntu testada e empacotada.

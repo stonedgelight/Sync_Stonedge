@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Sync_Stonedge"
-include(":app")
+include(":app", ":wifi")

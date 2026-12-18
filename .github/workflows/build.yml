@@ -19,6 +19,7 @@ jobs:
     env:
       VERSION_CODE: ${{ github.run_number }}
       VERSION_NAME: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || format('0.1.{0}-dev', github.run_number) }}
+      WIFI_VERSION_NAME: ${{ format('0.1.{0}', github.run_number) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,15 +29,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+      - name: Testes do motor do Gestor Wi-Fi
+        run: |
+          mkdir -p /tmp/wt
+          javac -d /tmp/wt android/wifi/src/main/java/pt/andrecarmo/gestorwifi/Motor.java android/wifi/src/main/java/pt/andrecarmo/gestorwifi/Rede.java tools/wifi_teste/MotorTeste.java
+          java -cp /tmp/wt MotorTeste
       - name: Compilar APK
         working-directory: android
         run: gradle --no-daemon --stacktrace assembleRelease
       - name: Preparar artefacto
-        run: cp android/app/build/outputs/apk/release/app-release.apk Sync_Stonedge.apk
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Sync_Stonedge.apk
+          cp android/wifi/build/outputs/apk/release/wifi-release.apk GestorWiFi.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: Sync_Stonedge.apk
+          path: |
+            Sync_Stonedge.apk
+            GestorWiFi.apk
 
   desktop-tests:
     name: PC - teste de protocolo (simulador)
@@ -107,4 +117,28 @@ jobs:
           files: |
             out/Sync_Stonedge.apk
             out/Sync_Stonedge.exe
+            out/GestorWiFi.apk
           generate_release_notes: true
+
+  wifi-dev:
+    name: Publicar Gestor Wi-Fi (canal wifi-dev)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: wifi-dev
+          target_commitish: ${{ github.sha }}
+          name: Gestor Wi-Fi (Android) - versao em teste
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          body: |
+            APK do Gestor Wi-Fi para Android, atualizado a cada alteracao no ramo main (build ${{ github.run_number }}, ${{ github.sha }}).
+            Instalacao pelo PC: GestorWiFi\android\instalar_android.bat
+          files: out/GestorWiFi.apk

@@ -4,6 +4,14 @@ Formato: data, versão, o que mudou, ficheiros e impacto noutros projetos.
 As entradas marcadas **[integração]** afetam o Motor comercial e estão também em
 `CHANGELOG-integracao.md` desse projeto.
 
+## Gestor Wi-Fi Android 0.1 · 2026-12-18 · Nova app
+
+- Nova app Android (`android/wifi`, pacote `pt.andrecarmo.gestorwifi`): prioridades Wi-Fi com troca
+  automática, igual ao GestorWiFi do Windows, para tablets, telemóveis, TV e projetores.
+  Detalhes e limites do Android: `docs/GESTOR_WIFI_ANDROID.md`.
+- CI: testes do motor (11 cenários) e APK `GestorWiFi.apk` publicado no canal `wifi-dev`.
+- Sem impacto na app Sync_Stonedge nem no Motor comercial.
+
 ## 0.3.0 · 2026-12-18 · Telemóvel atrás de um repetidor
 
 - Descoberta pelo segundo salto: quando o PC está ligado a um repetidor em modo router (NAT), como o
