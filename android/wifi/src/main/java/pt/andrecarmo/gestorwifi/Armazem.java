@@ -94,7 +94,20 @@ final class Armazem {
         File f = new File(d, "redes.json");
         if (!f.exists()) return false;
         try {
-            JSONObject o = new JSONObject(ler(f));
+            return importarJson(ler(f));
+        } catch (Exception e) {
+            nota("redes.json inválido: " + e.getMessage());
+            return false;
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        }
+    }
+
+    /** Importa a lista de redes vinda do PC (ficheiro ou ADB). */
+    boolean importarJson(String texto) {
+        try {
+            JSONObject o = new JSONObject(texto);
             JSONArray a = o.getJSONArray("redes");
             Map<String, Rede> antigas = new HashMap<>();
             for (Rede r : redes()) antigas.put(r.ssid, r);
@@ -114,12 +127,14 @@ final class Armazem {
             nota("Importadas " + novas.size() + " redes do PC");
             return true;
         } catch (Exception e) {
-            nota("redes.json inválido: " + e.getMessage());
+            nota("Lista de redes inválida: " + e.getMessage());
             return false;
-        } finally {
-            //noinspection ResultOfMethodCallIgnored
-            f.delete();
         }
+    }
+
+    File ficheiroEstado() {
+        File d = ctx.getExternalFilesDir(null);
+        return d == null ? null : new File(d, "estado.json");
     }
 
     void nota(String t) {

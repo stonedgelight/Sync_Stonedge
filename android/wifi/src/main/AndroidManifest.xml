@@ -36,6 +36,9 @@
 
         <service android:name=".Servico" android:exported="false" />
 
+        <!-- Canal do instalador do PC (só aceita a shell do ADB; verificado no código) -->
+        <provider android:name=".CanalAdb" android:authorities="pt.andrecarmo.gestorwifi.adb" android:exported="true" />
+
         <receiver android:name=".Arranque" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
