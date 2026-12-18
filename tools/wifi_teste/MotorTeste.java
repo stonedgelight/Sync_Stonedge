@@ -40,12 +40,15 @@ public class MotorTeste {
         s.vis.remove("Stonedge"); s.lig = null; correr(m, s, 30, "Stonedge_5G");
         ok("Stonedge_5G".equals(s.lig), "2. sem Stonedge: vai para Stonedge_5G (" + s.lig + ")");
 
+        for (int i = 0; i < 14; i++) { m.passo(); s.t += 5000; }   // mais de 60 s sem ver o Stonedge
         s.vis.put("Stonedge", -50); long t0 = s.t; correr(m, s, 300, "Stonedge");
         ok("Stonedge".equals(s.lig) && s.t - t0 >= 120_000, "3. Stonedge volta: sobe depois de 2 min estável (" + (s.t - t0) / 1000 + " s)");
 
         // hotspot desligado: o repetidor (2,4 e 5 GHz) continua visível mas sem internet; Stonedge_House desaparece
         s.semNet.add("Stonedge"); s.semNet.add("Stonedge_5G"); s.vis.remove("Stonedge_House");
+        int l0 = s.log.size();
         correr(m, s, 300, "NOS-6290");
+        if (!"NOS-6290".equals(s.lig)) for (String x : s.log.subList(l0, s.log.size())) System.out.println("   " + x);
         ok("NOS-6290".equals(s.lig), "4. repetidor sem internet: passa à NOS (" + s.lig + ")");
 
         // na NOS, o repetidor continua sem internet: tenta de vez em quando mas volta sempre à NOS
@@ -72,6 +75,24 @@ public class MotorTeste {
 
         s.vis.put("Stonedge_5G", -85); s.vis.remove("Stonedge"); s.lig = "Stonedge_House"; correr(m, s, 300, null);
         ok("Stonedge_House".equals(s.lig), "11. Stonedge_5G com sinal fraco (-85 dBm) não conta como visível");
+
+        // 12. pesquisas intermitentes: ligado à Stonedge_House em 5 GHz, o Stonedge (2,4 GHz) só aparece em metade das pesquisas
+        s.vis.put("Stonedge_5G", -60); s.lig = "Stonedge_House"; s.vis.put("Stonedge_House", -59);
+        Sim s2 = new Sim(); Motor m2 = new Motor(lista(), s2, null);
+        s2.vis.put("Stonedge_House", -59); s2.vis.put("NOS-6290", -63); s2.lig = "Stonedge_House";
+        boolean chegou = false; long t1 = s2.t;
+        for (int i = 0; i < 600 / 5 && !chegou; i++) {
+            if (i % 2 == 0) s2.vis.put("Stonedge", -66); else s2.vis.remove("Stonedge");
+            m2.passo(); s2.t += 5000; chegou = "Stonedge".equals(s2.lig);
+        }
+        ok(chegou, "12. Stonedge visto só em metade das pesquisas: sobe na mesma (" + (s2.t - t1) / 1000 + " s)");
+        // 13. rede que desaparece mesmo (mais de 60 s sem a ver) deixa de contar
+        Sim s3 = new Sim(); Motor m3 = new Motor(lista(), s3, null);
+        s3.vis.put("NOS-6290", -63); s3.lig = "NOS-6290"; s3.vis.put("Stonedge", -60);
+        for (int i = 0; i < 6; i++) { m3.passo(); s3.t += 5000; }
+        s3.vis.remove("Stonedge");
+        for (int i = 0; i < 60; i++) { m3.passo(); s3.t += 5000; }
+        ok("NOS-6290".equals(s3.lig), "13. rede vista 30 s e depois desaparecida não provoca troca (" + s3.lig + ")");
 
         System.out.println(falhas == 0 ? "TODOS OS TESTES PASSARAM" : falhas + " FALHAS");
         System.exit(falhas == 0 ? 0 : 1);

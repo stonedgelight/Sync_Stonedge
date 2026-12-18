@@ -17,6 +17,20 @@ Código: `android/wifi` (Java, sem bibliotecas externas). Motor testável fora d
    as outras bandas do mesmo repetidor ficam também de castigo; quando a fonte volta a aparecer na
    pesquisa, o castigo acaba logo e o aparelho regressa ao repetidor em segundos.
 6. Uma rede fora da lista (ligada à mão) conta como a última prioridade.
+7. Pesquisas intermitentes: uma rede conta como visível se foi vista nos últimos 60 s (e numa pesquisa dos
+   últimos 35 s para subir). Visto num projetor Rockchip: ligado em 5 GHz, só apanha os canais de 2,4 GHz
+   em algumas pesquisas. Para ligar já (desligado ou sem internet) tem de estar na pesquisa atual.
+
+## Canal do instalador (ADB)
+
+No Android 11+ a shell do ADB pode não ter acesso a `Android/data` (visto no projetor). A app expõe um
+fornecedor de conteúdo que só aceita chamadas da shell do ADB (uid 2000) ou de root:
+
+```
+adb shell content call --uri content://pt.andrecarmo.gestorwifi.adb --method importar --arg <json em base64>
+adb shell content read --uri content://pt.andrecarmo.gestorwifi.adb/estado
+adb shell content call --uri content://pt.andrecarmo.gestorwifi.adb --method pausa --arg 1
+```
 
 ## Limites do Android (verificados na documentação oficial)
 

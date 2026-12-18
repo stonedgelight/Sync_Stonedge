@@ -33,18 +33,22 @@ public final class Motor {
         public long castigoBase = 180_000;
         public long castigoMax = 900_000;
         public long scan = 30_000;
+        public long toleranciaFalhas = 60_000;
+        public long vistaRecente = 35_000;
     }
 
     /** Estado de uma rede, para mostrar na janela. */
     public static final class Linha {
         public String ssid; public Integer sinal; public boolean atual; public boolean podeLigar;
-        public long castigoSeg; public boolean estavel;
+        public long castigoSeg; public boolean estavel; public long vistaHaSeg = -1;
     }
 
     private final Plataforma p;
     private final Tempos t;
     private List<Rede> redes = new ArrayList<>();
     private final Map<String, Long> vistoDesde = new HashMap<>();
+    private final Map<String, Long> ultimaVez = new HashMap<>();
+    private Map<String, Integer> visAgora = new HashMap<>();
     private final Map<String, Long> castigoAte = new HashMap<>();
     private final Map<String, Integer> falhas = new HashMap<>();
     private String alvo;
@@ -86,6 +90,8 @@ public final class Motor {
         for (Rede r : redes) {
             Linha l = new Linha();
             l.ssid = r.ssid; l.sinal = vis.get(r.ssid); l.atual = r.ssid.equals(atual);
+            Long u = ultimaVez.get(r.ssid);
+            l.vistaHaSeg = u == null ? -1 : (agora - u) / 1000;
             l.podeLigar = p.podeLigar(r.ssid);
             Long c = castigoAte.get(r.ssid);
             l.castigoSeg = c != null && c > agora ? (c - agora) / 1000 : 0;
@@ -101,10 +107,18 @@ public final class Motor {
         if (ultimoScan < 0 || agora - ultimoScan >= t.scan) { p.pedirScan(); ultimoScan = agora; }
 
         Map<String, Integer> vis = p.visiveis();
+        visAgora = vis;
+        // Visível = vista com bom sinal há pouco tempo. Uma pesquisa que falhe a rede não reinicia a contagem:
+        // há aparelhos que, ligados em 5 GHz, só apanham os canais de 2,4 GHz em algumas pesquisas.
         for (Rede r : redes) {
             Integer s = vis.get(r.ssid);
-            if (s != null && s >= r.rssiMinimo) { if (!vistoDesde.containsKey(r.ssid)) vistoDesde.put(r.ssid, agora); }
-            else vistoDesde.remove(r.ssid);
+            if (s != null && s >= r.rssiMinimo) {
+                if (!vistoDesde.containsKey(r.ssid)) vistoDesde.put(r.ssid, agora);
+                ultimaVez.put(r.ssid, agora);
+            } else {
+                Long u = ultimaVez.get(r.ssid);
+                if (u == null || agora - u > t.toleranciaFalhas) { vistoDesde.remove(r.ssid); ultimaVez.remove(r.ssid); }
+            }
         }
 
         // A fonte de um repetidor reapareceu (ex.: o hotspot voltou): o repetidor deve ter internet outra vez.
@@ -173,6 +187,13 @@ public final class Motor {
         Long v = vistoDesde.get(r.ssid);
         if (v == null) return false;
         if (exigeEstavel && agora - v < t.estavel) return false;
+        if (exigeEstavel) {    // para subir: estável há 2 min e vista numa pesquisa recente
+            Long u = ultimaVez.get(r.ssid);
+            if (u == null || agora - u > t.vistaRecente) return false;
+        } else {   // para ligar já (desligado ou sem internet), tem de estar na pesquisa atual
+            Integer sAgora = visAgora.get(r.ssid);
+            if (sAgora == null || sAgora < r.rssiMinimo) return false;
+        }
         Long c = castigoAte.get(r.ssid);
         return c == null || agora >= c;
     }

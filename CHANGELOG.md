@@ -9,7 +9,7 @@ As entradas marcadas **[integração]** afetam o Motor comercial e estão també
 - Nova app Android (`android/wifi`, pacote `pt.andrecarmo.gestorwifi`): prioridades Wi-Fi com troca
   automática, igual ao GestorWiFi do Windows, para tablets, telemóveis, TV e projetores.
   Detalhes e limites do Android: `docs/GESTOR_WIFI_ANDROID.md`.
-- CI: testes do motor (11 cenários) e APK `GestorWiFi.apk` publicado no canal `wifi-dev`.
+- CI: testes do motor (13 cenários) e APK `GestorWiFi.apk` publicado no canal `wifi-dev`.
 - Sem impacto na app Sync_Stonedge nem no Motor comercial.
 
 ## 0.3.0 · 2026-12-18 · Telemóvel atrás de um repetidor
