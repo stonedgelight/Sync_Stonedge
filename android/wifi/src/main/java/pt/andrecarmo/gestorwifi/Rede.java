@@ -7,7 +7,7 @@ public final class Rede {
     public String password;
     /** Sinal mínimo (dBm) para a rede contar como visível. */
     public int rssiMinimo = -78;
-    /** Rede de que esta depende para ter internet (ex.: o repetidor Stonedge depende do hotspot Stonedge_House). Vazio = nenhuma. */
+    /** Rede de que esta depende para ter internet (ex.: o repetidor Rede-Principal depende do hotspot Rede-Hotspot). Vazio = nenhuma. */
     public String depende = "";
 
     public Rede(String ssid, String password) {

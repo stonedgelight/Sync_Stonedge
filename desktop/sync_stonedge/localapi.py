@@ -1,7 +1,7 @@
 """API local para outras aplicações do PC (ex.: Motor comercial) usarem o telemóvel.
 
 Escuta só em 127.0.0.1 e exige o token guardado em <dados>/api.json, que só o utilizador
-do Windows consegue ler. Contrato completo em docs/INTEGRACAO_MOTOR_COMERCIAL.md.
+do Windows consegue ler. Todos os pedidos levam esse token no cabeçalho X-Sync-Token.
 
     GET  /api/status          -> {ok, connected, device, call_state, api_version}
     POST /api/dial            {number, name?, lead_id?} -> {ok, req, via, error?}

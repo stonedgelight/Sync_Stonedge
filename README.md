@@ -46,7 +46,7 @@ funções à medida que fizerem falta.
 - **Chamadas pedidas pelo PC (v0.2).** Outras aplicações do PC podem pôr um número no marcador do
   telemóvel através de uma API local. O telemóvel nunca liga sozinho: o utilizador carrega em ligar.
   O estado da chamada (a tocar, em curso, terminada) volta ao PC. É assim que o
-  [Motor comercial](docs/INTEGRACAO_MOTOR_COMERCIAL.md) faz a sua fila de chamadas a leads.
+  Motor comercial faz a sua fila de chamadas a leads.
 
 ## Diferenças face às alternativas
 
@@ -199,8 +199,9 @@ Mensagens JSON sobre WebSocket seguro, com o tipo no campo `t`:
 ### API local (para outras aplicações do PC)
 
 Escuta só em `127.0.0.1`; a porta e o token ficam em `%APPDATA%\Sync_Stonedge\api.json`.
-`GET /api/status`, `POST /api/dial`, `GET /api/calls?since=N`. Contrato completo e exemplo de
-integração em [docs/INTEGRACAO_MOTOR_COMERCIAL.md](docs/INTEGRACAO_MOTOR_COMERCIAL.md).
+`GET /api/status`, `POST /api/dial`, `GET /api/calls?since=N`. Todos os pedidos levam o token no
+cabeçalho `X-Sync-Token`. Os campos estão resumidos no início de
+`desktop/sync_stonedge/localapi.py`.
 Histórico de versões em [CHANGELOG.md](CHANGELOG.md).
 
 ## Gestor Wi-Fi (Android)
