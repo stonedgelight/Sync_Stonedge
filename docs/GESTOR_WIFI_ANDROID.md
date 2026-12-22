@@ -20,6 +20,17 @@ Código: `android/wifi` (Java, sem bibliotecas externas). Motor testável fora d
 7. Pesquisas intermitentes: uma rede conta como visível se foi vista nos últimos 60 s (e numa pesquisa dos
    últimos 35 s para subir). Visto num projetor Rockchip: ligado em 5 GHz, só apanha os canais de 2,4 GHz
    em algumas pesquisas. Para ligar já (desligado ou sem internet) tem de estar na pesquisa atual.
+8. Cadência das pesquisas (`Motor.Tempos`). Uma pesquisa completa tira o rádio do canal durante 3 a 5 s; numa
+   TV a ver vídeo dava picos de latência de 100 a 220 ms a cada 30 s. Por isso:
+
+   | Situação | Pesquisa |
+   |---|---|
+   | Desligado, sem internet ou a meio de uma tentativa | 30 s |
+   | Com internet e uma rede de maior prioridade à vista, a confirmar os 2 min | 30 s |
+   | Com internet e nenhuma rede de maior prioridade à vista | 2 min |
+   | Com internet na rede de maior prioridade, ou app em pausa | 10 min |
+
+   Custo: uma rede melhor que reapareça é notada até 2 min mais tarde. Se a rede atual cair, a pesquisa é imediata.
 
 ## Canal do instalador (ADB)
 

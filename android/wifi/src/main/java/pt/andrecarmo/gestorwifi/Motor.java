@@ -12,6 +12,8 @@ import java.util.Map;
  *  - ligado sem internet durante 45 s: passa à seguinte e castiga esta durante uns minutos;
  *  - ligado com internet: sobe para uma rede de maior prioridade que esteja visível com bom sinal há 2 minutos;
  *  - uma tentativa que não tenha internet em 45 s falha e a rede fica de castigo (3, 6, 12, 15 min).
+ * Cada pesquisa tira o rádio do canal durante uns segundos (picos de 100-200 ms em quem está a ver vídeo), por isso
+ * só se pesquisa de 30 em 30 s quando é preciso encontrar ou confirmar uma rede; de resto pesquisa-se muito menos.
  */
 public final class Motor {
 
@@ -32,7 +34,9 @@ public final class Motor {
         public long semInternet = 45_000;
         public long castigoBase = 180_000;
         public long castigoMax = 900_000;
-        public long scan = 30_000;
+        public long scan = 30_000;               // à procura de rede, ou a confirmar uma melhor que apareceu
+        public long scanComInternet = 120_000;   // com internet e nenhuma rede de maior prioridade à vista
+        public long scanNoTopo = 600_000;        // com internet e sem nenhuma rede para onde subir (ou em pausa)
         public long toleranciaFalhas = 60_000;
         public long vistaRecente = 35_000;
     }
@@ -104,7 +108,9 @@ public final class Motor {
 
     public synchronized void passo() {
         long agora = p.agora();
-        if (ultimoScan < 0 || agora - ultimoScan >= t.scan) { p.pedirScan(); ultimoScan = agora; }
+        String atual = p.ssidAtual();
+        boolean net = atual != null && p.temInternet();
+        if (ultimoScan < 0 || agora - ultimoScan >= intervaloScan(atual, net, agora)) { p.pedirScan(); ultimoScan = agora; }
 
         Map<String, Integer> vis = p.visiveis();
         visAgora = vis;
@@ -133,8 +139,6 @@ public final class Motor {
         fontesVistas.clear();
         for (Rede r : redes) if (r.depende != null && !r.depende.isEmpty() && vis.containsKey(r.depende)) fontesVistas.add(r.depende);
 
-        String atual = p.ssidAtual();
-        boolean net = atual != null && p.temInternet();
         if (!igual(atual, ultimoAtual) || net != ultimoNet) {
             p.registo(atual == null ? "Desligado do Wi-Fi" : "Ligado a " + atual + (net ? " (com internet)" : " (sem internet)"));
             if (!igual(atual, ultimoAtual)) semNetDesde = -1;
@@ -180,6 +184,22 @@ public final class Motor {
             if (!r.ssid.equals(atual) && elegivel(r, agora, false)) { tentar(r.ssid, agora, "melhor rede disponível"); return; }
         }
         estado = atual == null ? "Sem nenhuma rede da lista disponível" : atual + " sem internet e sem alternativa";
+    }
+
+    /** De quanto em quanto tempo pesquisar, conforme o que se pode ganhar com isso. */
+    private long intervaloScan(String atual, boolean net, long agora) {
+        if (pausado) return t.scanNoTopo;
+        if (alvo != null || atual == null || !net) return t.scan;
+        int i = indice(atual), limite = i >= 0 ? i : redes.size();
+        boolean haMelhores = false;
+        for (int k = 0; k < limite; k++) {
+            String s = redes.get(k).ssid;
+            if (!p.podeLigar(s)) continue;
+            haMelhores = true;
+            Long c = castigoAte.get(s);
+            if (vistoDesde.containsKey(s) && (c == null || agora >= c)) return t.scan;   // confirmar que está estável
+        }
+        return haMelhores ? t.scanComInternet : t.scanNoTopo;
     }
 
     private boolean elegivel(Rede r, long agora, boolean exigeEstavel) {

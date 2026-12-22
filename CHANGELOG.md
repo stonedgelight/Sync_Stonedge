@@ -4,6 +4,16 @@ Formato: data, versão, o que mudou, ficheiros e impacto noutros projetos.
 As entradas marcadas **[integração]** afetam o Motor comercial e estão também em
 `CHANGELOG-integracao.md` desse projeto.
 
+## Gestor Wi-Fi Android · 2026-12-22 · Pesquisas espaçadas quando há internet
+
+- A app pesquisava redes de 30 em 30 s em todas as situações. Numa TV a ver vídeo, cada pesquisa (3 a 5 s) dava
+  picos de latência de 100 a 220 ms. Passa a pesquisar de 10 em 10 min na rede de maior prioridade com internet e
+  de 2 em 2 min numa rede de menor prioridade; mantém os 30 s quando está à procura de rede ou a confirmar uma melhor.
+- Testes do motor: 6 cenários novos (14 a 19), com pesquisas simuladas como no Android. Os 13 anteriores não mudam.
+- Ficheiros: `android/wifi/src/main/java/pt/andrecarmo/gestorwifi/Motor.java`, `tools/wifi_teste/MotorTeste.java`,
+  `docs/GESTOR_WIFI_ANDROID.md`.
+- Sem impacto na app Sync_Stonedge nem no Motor comercial.
+
 ## Sem versão nova · 2026-12-22 · Nomes de rede de exemplo e documentação
 
 - Gestor Wi-Fi: os testes do motor e um comentário em `Rede.java` passam a usar nomes de rede de

@@ -19,6 +19,17 @@ public class MotorTeste {
         public void registo(String x) { log.add(x); }
     }
 
+    /** Como no Android: o que a app vê é o resultado da última pesquisa pedida, e caduca ao fim de 3 min. */
+    static class SimPesquisa extends Sim {
+        Map<String, Integer> ar = new HashMap<>(); int pesquisas = 0; long ultima = -1; String falhaAlternada;
+        @Override public void pedirScan() {
+            pesquisas++; ultima = t; vis = new HashMap<>(ar);
+            if (falhaAlternada != null && pesquisas % 2 == 0) vis.remove(falhaAlternada);
+        }
+        @Override public Map<String, Integer> visiveis() { return ultima >= 0 && t - ultima <= 180_000 ? vis : new HashMap<>(); }
+        @Override public boolean ligar(String s) { lig = ar.containsKey(s) ? s : null; return true; }
+    }
+
     static void correr(Motor m, Sim s, int segundos, String ate) {
         for (int i = 0; i < segundos / 5; i++) { m.passo(); s.t += 5000; if (ate != null && ate.equals(s.lig) && s.temInternet()) { m.passo(); return; } }
     }
@@ -93,6 +104,32 @@ public class MotorTeste {
         s3.vis.remove("Rede-Principal");
         for (int i = 0; i < 60; i++) { m3.passo(); s3.t += 5000; }
         ok("Rede-Reserva".equals(s3.lig), "13. rede vista 30 s e depois desaparecida não provoca troca (" + s3.lig + ")");
+
+        // 14 a 18: cadência das pesquisas (cada uma perturba o vídeo de quem está a ver)
+        SimPesquisa p1 = new SimPesquisa(); Motor q1 = new Motor(lista(), p1, null);
+        p1.ar.put("Rede-Principal", -50); p1.ar.put("Rede-Hotspot", -60); p1.lig = "Rede-Principal";
+        correr(q1, p1, 3600, null);
+        ok(p1.pesquisas <= 7 && "Rede-Principal".equals(p1.lig), "14. na prioridade 1 com internet: " + p1.pesquisas + " pesquisas numa hora (antes 120)");
+
+        p1.ar.remove("Rede-Principal"); p1.lig = null; t0 = p1.t; correr(q1, p1, 120, "Rede-Hotspot");
+        ok("Rede-Hotspot".equals(p1.lig) && p1.t - t0 <= 10_000, "15. a rede cai depois de muito tempo sem pesquisar: liga à seguinte em " + (p1.t - t0) / 1000 + " s");
+
+        correr(q1, p1, 300, null); int n0 = p1.pesquisas; correr(q1, p1, 3600, null);
+        ok(p1.pesquisas - n0 <= 31, "16. com internet numa rede de menor prioridade: " + (p1.pesquisas - n0) + " pesquisas numa hora (antes 120)");
+        p1.ar.put("Rede-Principal", -50); t0 = p1.t; correr(q1, p1, 900, "Rede-Principal");
+        ok("Rede-Principal".equals(p1.lig) && p1.t - t0 >= 120_000 && p1.t - t0 <= 250_000, "17. a prioridade 1 volta: sobe ao fim de " + (p1.t - t0) / 1000 + " s");
+
+        SimPesquisa p2 = new SimPesquisa(); Motor q2 = new Motor(lista(), p2, null);
+        p2.ar.put("Rede-Hotspot", -59); p2.ar.put("Rede-Principal", -66); p2.falhaAlternada = "Rede-Principal"; p2.lig = "Rede-Hotspot";
+        t0 = p2.t; correr(q2, p2, 900, "Rede-Principal");
+        ok("Rede-Principal".equals(p2.lig), "18. prioridade 1 vista só em metade das pesquisas: sobe na mesma (" + (p2.t - t0) / 1000 + " s)");
+
+        // 19. a prioridade 1 aparece, some-se e volta: a contagem dos 2 min recomeça
+        SimPesquisa p3 = new SimPesquisa(); Motor q3 = new Motor(lista(), p3, null);
+        p3.ar.put("Rede-Hotspot", -59); p3.ar.put("Rede-Principal", -60); p3.lig = "Rede-Hotspot";
+        correr(q3, p3, 60, null); p3.ar.remove("Rede-Principal"); correr(q3, p3, 240, null);
+        p3.ar.put("Rede-Principal", -60); t0 = p3.t; correr(q3, p3, 900, "Rede-Principal");
+        ok("Rede-Principal".equals(p3.lig) && p3.t - t0 >= 120_000, "19. prioridade 1 intermitente: só sobe depois de 2 min estável (" + (p3.t - t0) / 1000 + " s)");
 
         System.out.println(falhas == 0 ? "TODOS OS TESTES PASSARAM" : falhas + " FALHAS");
         System.exit(falhas == 0 ? 0 : 1);
