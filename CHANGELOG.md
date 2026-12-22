@@ -4,16 +4,21 @@ Formato: data, versão, o que mudou, ficheiros e impacto noutros projetos.
 As entradas marcadas **[integração]** afetam o Motor comercial e estão também em
 `CHANGELOG-integracao.md` desse projeto.
 
-## Sem versão nova · 2026-12-22 · Nomes de rede de exemplo nos testes
+## Sem versão nova · 2026-12-22 · Nomes de rede de exemplo e documentação
 
 - Gestor Wi-Fi: os testes do motor e um comentário em `Rede.java` passam a usar nomes de rede de
   exemplo (`Rede-Principal`, `Rede-Principal_5G`, `Rede-Hotspot`, `Rede-Reserva`, `Rede-Externa`).
   Os 13 cenários são os mesmos e dão os mesmos resultados.
 - A app não tem nomes de rede no código. Recebe a lista do instalador do PC (`redes.json`) ou da
   própria janela e guarda-a no aparelho. O APK não muda.
+- O documento de integração com o Motor comercial sai deste repositório. O README e o início de
+  `desktop/sync_stonedge/localapi.py` ficam com o resumo da API local (endereços, campos e
+  cabeçalho `X-Sync-Token`).
 - Ficheiros: `tools/wifi_teste/MotorTeste.java`,
-  `android/wifi/src/main/java/pt/andrecarmo/gestorwifi/Rede.java`.
-- Nas apps só muda um comentário. Sem impacto no Motor comercial.
+  `android/wifi/src/main/java/pt/andrecarmo/gestorwifi/Rede.java`,
+  `docs/` (documento de integração retirado), `README.md`, `desktop/sync_stonedge/localapi.py`.
+- Nas apps só mudam comentários. A API local e o protocolo ficam iguais. Sem impacto no Motor
+  comercial.
 
 ## Sem versão nova · 2026-12-22 · Scripts de diagnóstico e resolução de problemas
 
@@ -56,7 +61,7 @@ As entradas marcadas **[integração]** afetam o Motor comercial e estão també
 
 **Novo**
 - API local no PC (`127.0.0.1`, token em `api.json`): `GET /api/status`, `POST /api/dial`,
-  `GET /api/calls`. Contrato: `docs/INTEGRACAO_MOTOR_COMERCIAL.md`.
+  `GET /api/calls`. Contrato: documento de integração, retirado deste repositório em 2026-12-22.
 - Protocolo PC ↔ telemóvel: mensagens `dial`, `dial_ack` e `call_state`.
 - Android: o número enviado pelo PC aparece no marcador (ou numa notificação que o abre); o
   utilizador carrega em ligar. Estado da chamada (a tocar, em curso, terminada) enviado ao PC.
