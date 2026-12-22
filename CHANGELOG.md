@@ -4,6 +4,17 @@ Formato: data, versão, o que mudou, ficheiros e impacto noutros projetos.
 As entradas marcadas **[integração]** afetam o Motor comercial e estão também em
 `CHANGELOG-integracao.md` desse projeto.
 
+## Sem versão nova · 2026-12-22 · Nomes de rede de exemplo nos testes
+
+- Gestor Wi-Fi: os testes do motor e um comentário em `Rede.java` passam a usar nomes de rede de
+  exemplo (`Rede-Principal`, `Rede-Principal_5G`, `Rede-Hotspot`, `Rede-Reserva`, `Rede-Externa`).
+  Os 13 cenários são os mesmos e dão os mesmos resultados.
+- A app não tem nomes de rede no código. Recebe a lista do instalador do PC (`redes.json`) ou da
+  própria janela e guarda-a no aparelho. O APK não muda.
+- Ficheiros: `tools/wifi_teste/MotorTeste.java`,
+  `android/wifi/src/main/java/pt/andrecarmo/gestorwifi/Rede.java`.
+- Nas apps só muda um comentário. Sem impacto no Motor comercial.
+
 ## Sem versão nova · 2026-12-22 · Scripts de diagnóstico e resolução de problemas
 
 - Scripts de diagnóstico só de leitura para Windows em `scripts/diagnostico`: `recolha_adb`
