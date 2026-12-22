@@ -4,6 +4,17 @@ Formato: data, versão, o que mudou, ficheiros e impacto noutros projetos.
 As entradas marcadas **[integração]** afetam o Motor comercial e estão também em
 `CHANGELOG-integracao.md` desse projeto.
 
+## Sem versão nova · 2026-12-22 · Scripts de diagnóstico e resolução de problemas
+
+- Scripts de diagnóstico só de leitura para Windows em `scripts/diagnostico`: `recolha_adb`
+  (PC e telemóvel por ADB), `rede_vpn` e `rede_vpn2` (rede com VPN e porta 47800), `verificar_sync`
+  (versão instalada, processos e registo), `redes_wifi` e `salto2` (telemóvel atrás de um repetidor).
+- README: nova secção «Resolução de problemas» (VPN com kill switch, endereço do hotspot que muda,
+  telemóvel atrás de um repetidor, arranque com o Windows).
+- `.gitignore`: as saídas dos scripts (`*.txt` e a pasta `resultado`) ficam fora do repositório.
+- Ficheiros: `scripts/diagnostico/` (novo), `README.md`, `.gitignore`.
+- Sem alterações ao código das apps. Sem impacto no Motor comercial.
+
 ## Gestor Wi-Fi Android 0.1 · 2026-12-18 · Nova app
 
 - Nova app Android (`android/wifi`, pacote `pt.andrecarmo.gestorwifi`): prioridades Wi-Fi com troca
@@ -14,8 +25,8 @@ As entradas marcadas **[integração]** afetam o Motor comercial e estão també
 
 ## 0.3.0 · 2026-12-18 · Telemóvel atrás de um repetidor
 
-- Descoberta pelo segundo salto: quando o PC está ligado a um repetidor em modo router (NAT), como o
-  `Stonedge` lá de casa, o gateway deixa de ser o telemóvel. O PC envia pela placa Wi-Fi um ping com
+- Descoberta pelo segundo salto: quando o PC está ligado a um repetidor em modo router (NAT), como a
+  rede do repetidor lá de casa, o gateway deixa de ser o telemóvel. O PC envia pela placa Wi-Fi um ping com
   TTL 2 para um endereço privado inexistente; quem responde é o telemóvel, e a app liga-se a esse IP.
   Testado no PC real: 2.º salto 10.49.251.7 = telemóvel. Funciona com a VPN e o kill switch (é rede local).
 - Ficheiros: `desktop/sync_stonedge/discovery.py`, `desktop/sync_stonedge/client.py`,

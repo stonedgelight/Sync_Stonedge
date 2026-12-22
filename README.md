@@ -209,6 +209,45 @@ Segunda app do repositório: mantém tablets, TV e projetores Android ligados à
 prioridade que tenha internet (repetidor → hotspot → rede de recurso), com troca automática.
 Ver `docs/GESTOR_WIFI_ANDROID.md`.
 
+## Resolução de problemas
+
+A pasta `scripts/diagnostico` tem scripts só de leitura, para Windows, que ajudam nos casos abaixo.
+Cada um tem um `.bat` com o mesmo nome e guarda o resultado na própria pasta, em ficheiros que o
+`.gitignore` deixa fora do repositório. Esses ficheiros mostram endereços IP, nomes de redes Wi-Fi e
+linhas do registo da app. Revê-os antes de os partilhares.
+
+**VPN com bloqueio de tráfego local.** Com uma VPN ligada no PC e o kill switch ativo, o ping ao
+telemóvel passa e a ligação TCP à porta 47800 falha. No registo da app
+(`%APPDATA%\Sync_Stonedge\sync_stonedge.log`) aparece «Sem ligação a» com «timed out during opening
+handshake». Resolve-se permitindo ligações à rede local nas definições da VPN, ou excluindo o
+`Sync_Stonedge.exe` por split tunneling. O `rede_vpn.bat` mostra os adaptadores, as rotas, o ping e
+o teste à porta no gateway do Wi-Fi. O `rede_vpn2.bat` testa mais portas no gateway e lê as
+definições de kill switch, rede local e split tunneling da VPN. Os dois usam por omissão as pastas
+da Proton VPN. Para outra VPN, indica a pasta de definições com `-PastaVpn`.
+
+**O endereço do hotspot muda.** O telemóvel pode ficar com outro IP cada vez que o hotspot é ligado.
+A app tenta primeiro o último IP conhecido e só depois o gateway por omissão, por isso a ligação
+pode demorar cerca de 4 segundos a mais. No registo fica uma linha «Sem ligação a» seguida de
+«Ligado a». É o comportamento esperado. O `verificar_sync.bat` corre sem janela e copia as últimas
+linhas do registo para `verificar_sync.txt`.
+
+**Telemóvel atrás de um repetidor.** Com o PC ligado a um repetidor em modo router, o gateway é o
+repetidor e o telemóvel fica um salto depois. Desde a versão 0.3.0 a app encontra-o pelo segundo
+salto. O `salto2.bat` repete esse teste à mão: envia pings com TTL 1, 2 e 3 pela placa Wi-Fi e
+testa a porta 47800 nos endereços que respondem. Quem responde ao TTL 2 é o telemóvel. O
+`redes_wifi.bat` mostra a rede a que o PC está ligado, os perfis guardados e as redes visíveis. Se a
+placa não se chamar `Wi-Fi`, usa `-Interface`.
+
+**Arranque com o Windows.** Desde a versão 0.2.1, a opção «Arrancar com o sistema» cria um atalho na
+pasta Arranque do Windows (`shell:startup`). Se essa entrada estiver desligada em Definições >
+Apps > Arranque, a app não arranca e não aparece nenhum erro. Liga-a nessa página. O
+`verificar_sync.bat` mostra se o processo está a correr e a que horas arrancou.
+
+**Dados do telemóvel por ADB.** O `recolha_adb.bat` corre-se à mão, com o telemóvel ligado por cabo
+e a depuração USB ativa. Guarda na pasta `resultado` as versões do Windows e do Android, a rede, as
+definições do sistema, a lista de apps instaladas, a política do dispositivo e o listener de
+notificações ativo. Os ficheiros ficam só no PC.
+
 ## Próximos passos
 
 - Versão Ubuntu testada e empacotada.

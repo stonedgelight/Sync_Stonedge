@@ -12,6 +12,9 @@ desktop/build/
 desktop/dist/
 *.spec
 .venv/
+# Saídas dos scripts de diagnóstico (têm dados da rede e do telemóvel)
+scripts/diagnostico/*.txt
+scripts/diagnostico/resultado/
 # Diversos
 .DS_Store
 Thumbs.db
